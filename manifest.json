@@ -1,0 +1,20 @@
+{
+  "name": "متجر الشاشات والإكسسوارات - نقطة البيع والمخزون",
+  "short_name": "شاشات وإكسسوارات",
+  "description": "تطبيق إدارة مبيعات ومخزون شاشات الهواتف النقالة والإكسسوارات وحساب الأرباح",
+  "lang": "ar",
+  "dir": "rtl",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#f8fafc",
+  "theme_color": "#0f766e",
+  "orientation": "any",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

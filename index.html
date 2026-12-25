@@ -1,0 +1,1227 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>متجر الشاشات والإكسسوارات — نقطة البيع والمخزون</title>
+  <meta name="description" content="تطبيق إدارة مبيعات ومخزون شاشات الهواتف النقالة والإكسسوارات وحساب الأرباح بدون إنترنت" />
+  <meta name="theme-color" content="#0f766e" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="شاشات وإكسسوارات" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="./icon.svg" />
+  <link rel="apple-touch-icon" href="./icon.svg" />
+  <style>
+    :root {
+      --bg: #f4f6f8;
+      --card: #ffffff;
+      --border: #e2e8f0;
+      --fg: #0f172a;
+      --muted: #64748b;
+      --primary: #0f766e;
+      --primary-fg: #ffffff;
+      --secondary: #f1f5f9;
+      --secondary-fg: #1e293b;
+      --warning: #d97706;
+      --success: #16a34a;
+      --error: #dc2626;
+      --radius: 12px;
+    }
+    html.dark {
+      --bg: #0b1120;
+      --card: #111827;
+      --border: #1f2937;
+      --fg: #f8fafc;
+      --muted: #94a3b8;
+      --primary: #14b8a6;
+      --primary-fg: #042f2e;
+      --secondary: #1e293b;
+      --secondary-fg: #e2e8f0;
+      --warning: #f59e0b;
+      --success: #22c55e;
+      --error: #ef4444;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--fg);
+      font-family: system-ui, -apple-system, "Segoe UI", Tahoma, Arial, sans-serif;
+      font-size: 14px;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+    .container { max-width: 1280px; margin: 0 auto; padding: 14px; }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); }
+    .hidden { display: none !important; }
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      padding: 8px 14px; border-radius: 9px; font-size: 13px; font-weight: 600;
+      border: 1px solid var(--border); background: var(--card); color: var(--fg);
+      cursor: pointer; transition: 0.15s ease; font-family: inherit;
+    }
+    .btn:hover:not(:disabled) { border-color: var(--primary); }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .btn-primary { background: var(--primary); color: var(--primary-fg); border-color: var(--primary); }
+    .btn-primary:hover:not(:disabled) { opacity: 0.92; }
+    .btn-secondary { background: var(--secondary); color: var(--secondary-fg); }
+    .btn-danger { color: var(--error); border-color: var(--border); }
+    .btn-danger:hover:not(:disabled) { border-color: var(--error); }
+    .btn-sm { padding: 5px 10px; font-size: 12px; border-radius: 7px; }
+    .input, .select {
+      width: 100%; padding: 8px 12px; border-radius: 9px;
+      border: 1px solid var(--border); background: var(--bg); color: var(--fg);
+      font-size: 13px; font-family: inherit; outline: none;
+    }
+    .input:focus, .select:focus { border-color: var(--primary); box-shadow: 0 0 0 2px rgba(15, 118, 110, 0.18); }
+    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-variant-numeric: tabular-nums; }
+    .muted { color: var(--muted); }
+    .text-xs { font-size: 12px; }
+    .text-sm { font-size: 13px; }
+    .text-base { font-size: 15px; }
+    .text-lg { font-size: 18px; }
+    .text-xl { font-size: 22px; font-weight: 700; }
+
+    /* Header */
+    .header {
+      padding: 12px 16px; display: flex; flex-wrap: wrap; align-items: center;
+      justify-content: space-between; gap: 12px; margin-bottom: 14px;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .brand-icon {
+      width: 40px; height: 40px; border-radius: 10px; background: var(--primary);
+      color: var(--primary-fg); display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+    }
+    .nav { display: flex; align-items: center; gap: 6px; overflow-x: auto; white-space: nowrap; max-width: 100%; }
+    .tab-btn {
+      padding: 8px 13px; border-radius: 9px; border: none; background: transparent;
+      color: var(--muted); font-size: 13px; font-weight: 600; cursor: pointer;
+      display: inline-flex; align-items: center; gap: 6px; font-family: inherit;
+    }
+    .tab-btn.active { background: var(--primary); color: var(--primary-fg); }
+    .badge-count {
+      padding: 1px 7px; border-radius: 999px; font-size: 11px; font-weight: 700;
+      background: var(--warning); color: #fff;
+    }
+
+    /* Layouts */
+    .pos-layout { display: grid; grid-template-columns: 1fr; gap: 16px; }
+    @media (min-width: 1024px) { .pos-layout { grid-template-columns: 7fr 5fr; } }
+    @media (min-width: 1200px) { .pos-layout { grid-template-columns: 8fr 4fr; } }
+
+    .kpi-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; margin-bottom: 14px; }
+    @media (min-width: 900px) { .kpi-grid { grid-template-columns: repeat(4, 1fr); } }
+    .kpi-card { padding: 14px; }
+
+    .products-grid { display: grid; grid-template-columns: 1fr; gap: 10px; }
+    @media (min-width: 560px) { .products-grid { grid-template-columns: repeat(2, 1fr); } }
+    @media (min-width: 1200px) { .products-grid { grid-template-columns: repeat(3, 1fr); } }
+
+    .prod-card {
+      text-align: right; padding: 13px; display: flex; flex-direction: column;
+      justify-content: space-between; gap: 10px; cursor: pointer; transition: 0.15s ease;
+      background: var(--card); border: 1px solid var(--border); border-radius: var(--radius);
+      color: var(--fg); font-family: inherit; width: 100%;
+    }
+    .prod-card:hover:not(:disabled) { border-color: var(--primary); transform: translateY(-1px); }
+    .prod-card:disabled { opacity: 0.48; cursor: not-allowed; }
+
+    .tag-screen {
+      display: inline-block; padding: 2px 8px; border-radius: 6px; font-size: 11px; font-weight: 700;
+      background: rgba(15, 118, 110, 0.14); color: var(--primary); border: 1px solid rgba(15, 118, 110, 0.3);
+    }
+    .tag-acc {
+      display: inline-block; padding: 2px 8px; border-radius: 6px; font-size: 11px; font-weight: 700;
+      background: rgba(217, 119, 6, 0.14); color: var(--warning); border: 1px solid rgba(217, 119, 6, 0.3);
+    }
+    .sec-header {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px;
+      padding: 10px 14px; border-radius: 10px; background: var(--card); border: 1px solid var(--border);
+      margin-bottom: 10px;
+    }
+    .sec-screen { border-right: 4px solid var(--primary); }
+    .sec-acc { border-right: 4px solid var(--warning); }
+
+    /* Table */
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; text-align: right; font-size: 13px; }
+    th { padding: 11px 12px; color: var(--muted); font-weight: 600; border-bottom: 1px solid var(--border); white-space: nowrap; }
+    td { padding: 11px 12px; border-bottom: 1px solid var(--border); }
+    tr:last-child td { border-bottom: none; }
+    tr:hover td { background: rgba(128, 128, 128, 0.04); }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed; inset: 0; z-index: 50; background: rgba(0, 0, 0, 0.55);
+      display: flex; align-items: center; justify-content: center; padding: 14px;
+    }
+    .modal-box {
+      background: var(--card); border: 1px solid var(--border); border-radius: 14px;
+      width: 100%; max-width: 520px; max-height: 90vh; overflow-y: auto; padding: 18px;
+    }
+    .form-grid { display: grid; grid-template-columns: 1fr; gap: 12px; }
+    @media (min-width: 560px) { .form-grid { grid-template-columns: repeat(2, 1fr); } }
+    .col-span-2 { grid-column: 1 / -1; }
+
+    .toast {
+      position: fixed; bottom: 18px; left: 18px; z-index: 60;
+      padding: 10px 16px; border-radius: 10px; background: var(--card);
+      border: 1px solid var(--primary); box-shadow: 0 8px 24px rgba(0,0,0,0.18); font-weight: 600;
+    }
+
+    @media print {
+      body * { visibility: hidden !important; }
+      #receiptModal, #receiptModal * { visibility: visible !important; }
+      #receiptModal { position: fixed !important; inset: 0 !important; background: #fff !important; color: #000 !important; display: block !important; }
+      .no-print { display: none !important; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- Install PWA Banner (shown automatically when browser supports install) -->
+    <div id="installBanner" class="hidden card" style="padding:10px 14px; margin-bottom:12px; display:flex; align-items:center; justify-content:space-between; gap:10px; border-right:4px solid var(--primary);">
+      <span class="text-sm">📲 يمكنك تثبيت هذا التطبيق على هاتفك أو جهازك للعمل بدون إنترنت!</span>
+      <button id="installBtn" class="btn btn-primary btn-sm">تثبيت التطبيق</button>
+    </div>
+
+    <!-- Header -->
+    <header class="card header">
+      <div class="brand">
+        <div class="brand-icon">
+          <svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <rect x="7" y="2" width="10" height="20" rx="2" />
+            <line x1="12" y1="18" x2="12.01" y2="18" />
+          </svg>
+        </div>
+        <div style="min-width:0;">
+          <h1 id="headerShopName" style="margin:0; font-size:16px; font-weight:700;">متجر الشاشات والإكسسوارات</h1>
+          <div class="text-xs muted">نظام نقطة البيع وحساب المخزون والأرباح (يعمل بدون إنترنت)</div>
+        </div>
+      </div>
+
+      <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap; max-width:100%;">
+        <nav class="nav" aria-label="التنقل الرئيسي">
+          <button data-tab="pos" class="tab-btn active">نقطة البيع</button>
+          <button data-tab="inventory" class="tab-btn">
+            <span>المخزون</span>
+            <span id="lowStockBadge" class="badge-count hidden">0</span>
+          </button>
+          <button data-tab="sales" class="tab-btn">المبيعات والأرباح</button>
+          <button data-tab="settings" class="tab-btn">الإعدادات</button>
+        </nav>
+        <button id="themeToggle" class="btn btn-sm" title="تبديل المظهر">🌓</button>
+      </div>
+    </header>
+
+    <div id="toast" class="toast hidden"></div>
+
+    <!-- TAB 1: POS -->
+    <section id="tab-pos" class="tab-panel pos-layout">
+      <div>
+        <div class="card" style="padding:12px; margin-bottom:14px; display:flex; flex-wrap:wrap; gap:8px; align-items:center;">
+          <input id="posSearch" type="text" class="input" style="flex:1; min-width:200px;" placeholder="ابحث باسم الشاشة، الموديل، الإكسسوار أو الرمز..." />
+          <div style="display:flex; gap:6px; overflow-x:auto; white-space:nowrap;">
+            <button data-pos-cat="all" class="btn btn-sm pos-cat-btn btn-primary">الكل</button>
+            <button data-pos-cat="screen" class="btn btn-sm pos-cat-btn">📱 شاشات الهواتف</button>
+            <button data-pos-cat="accessory" class="btn btn-sm pos-cat-btn">🔌 إكسسوارات</button>
+          </div>
+        </div>
+        <div id="posGrid" style="display:flex; flex-direction:column; gap:18px;"></div>
+      </div>
+
+      <!-- Cart -->
+      <div>
+        <div class="card" style="padding:16px; position:sticky; top:14px;">
+          <div style="display:flex; justify-content:space-between; align-items:center; padding-bottom:10px; border-bottom:1px solid var(--border); margin-bottom:12px;">
+            <h2 style="margin:0; font-size:15px; font-weight:700;">سلة الفاتورة</h2>
+            <button id="clearCartBtn" class="btn-sm" style="border:none; background:transparent; color:var(--error); cursor:pointer; font-weight:600;">إفراغ السلة</button>
+          </div>
+
+          <div id="cartItems" style="display:flex; flex-direction:column; gap:8px; max-height:300px; overflow-y:auto; margin-bottom:12px;"></div>
+
+          <div style="border-top:1px solid var(--border); padding-top:12px; display:flex; flex-direction:column; gap:10px;">
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+              <div>
+                <label class="text-xs muted" style="display:block; margin-bottom:4px;">اسم الزبون</label>
+                <input id="customerName" type="text" class="input" placeholder="زبون نقدي" />
+              </div>
+              <div>
+                <label class="text-xs muted" style="display:block; margin-bottom:4px;">طريقة الدفع</label>
+                <select id="paymentMethod" class="select">
+                  <option value="نقداً">نقداً (كاش)</option>
+                  <option value="بطاقة بنكية">بطاقة بنكية</option>
+                  <option value="تحويل بنكي">تحويل بنكي</option>
+                </select>
+              </div>
+            </div>
+
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+              <label for="discountInput" class="text-xs muted">خصم على الفاتورة</label>
+              <input id="discountInput" type="number" min="0" step="1" value="0" class="input mono" style="width:110px; text-align:left;" />
+            </div>
+
+            <div style="border-top:1px solid var(--border); padding-top:10px; display:flex; flex-direction:column; gap:4px;">
+              <div style="display:flex; justify-content:space-between;" class="text-xs muted">
+                <span>المجموع الفرعي</span>
+                <span id="cartSubtotal" class="mono">0</span>
+              </div>
+              <div style="display:flex; justify-content:space-between; color:var(--success);" class="text-xs">
+                <span>الربح المتوقع</span>
+                <span id="cartProfit" class="mono">0</span>
+              </div>
+              <div style="display:flex; justify-content:space-between; font-weight:700; font-size:16px; padding-top:4px;">
+                <span>الإجمالي المستحق</span>
+                <span id="cartTotal" class="mono" style="color:var(--primary);">0</span>
+              </div>
+            </div>
+
+            <button id="checkoutBtn" class="btn btn-primary" style="width:100%; padding:11px; font-size:14px;">
+              إتمام البيع وتحديث المخزون
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: INVENTORY -->
+    <section id="tab-inventory" class="tab-panel hidden">
+      <div class="kpi-grid">
+        <div class="card kpi-card">
+          <div class="text-xs muted">إجمالي القطع بالمخزون</div>
+          <div id="invTotalUnits" class="text-xl mono" style="margin-top:4px;">0</div>
+          <div id="invBreakdown" class="text-xs muted" style="margin-top:4px;">0 شاشة • 0 إكسسوار</div>
+        </div>
+        <div class="card kpi-card">
+          <div class="text-xs muted">قيمة المخزون (سعر الشراء)</div>
+          <div id="invCostValue" class="text-xl mono" style="margin-top:4px;">0</div>
+          <div class="text-xs muted" style="margin-top:4px;">رأس المال المستثمر</div>
+        </div>
+        <div class="card kpi-card">
+          <div class="text-xs muted">قيمة المخزون (سعر البيع)</div>
+          <div id="invSellValue" class="text-xl mono" style="margin-top:4px; color:var(--primary);">0</div>
+          <div id="invExpectedProfit" class="text-xs" style="margin-top:4px; color:var(--success);">ربح متوقع: 0</div>
+        </div>
+        <div class="card kpi-card">
+          <div class="text-xs muted">تنبيهات نقص المخزون</div>
+          <div id="invLowCount" class="text-xl mono" style="margin-top:4px; color:var(--warning);">0</div>
+          <div id="invOutCount" class="text-xs" style="margin-top:4px; color:var(--error);">0 منتج نافذ</div>
+        </div>
+      </div>
+
+      <div class="card" style="padding:12px; margin-bottom:14px; display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px;">
+        <div style="display:flex; flex-wrap:wrap; gap:8px; flex:1; min-width:220px;">
+          <input id="invSearch" type="text" class="input" style="flex:1; min-width:170px;" placeholder="بحث في المخزون..." />
+          <select id="invFilterCat" class="select" style="width:auto; min-width:170px;">
+            <option value="all">جميع الأصناف (مفصولين)</option>
+            <option value="screen">شاشات الهواتف فقط</option>
+            <option value="accessory">الإكسسوارات فقط</option>
+            <option value="low">مخزون منخفض / نافذ</option>
+          </select>
+        </div>
+        <div style="display:flex; flex-wrap:wrap; gap:8px;">
+          <button id="openAddScreenBtn" class="btn btn-primary">+ إضافة شاشة هاتف</button>
+          <button id="openAddAccessoryBtn" class="btn btn-secondary">+ إضافة إكسسوار</button>
+        </div>
+      </div>
+
+      <div id="inventoryContainer" style="display:flex; flex-direction:column; gap:16px;"></div>
+    </section>
+
+    <!-- TAB 3: SALES -->
+    <section id="tab-sales" class="tab-panel hidden">
+      <div class="kpi-grid">
+        <div class="card kpi-card">
+          <div class="text-xs muted">مبيعات اليوم</div>
+          <div id="salesTodayTotal" class="text-xl mono" style="margin-top:4px;">0</div>
+          <div id="salesTodayCount" class="text-xs muted" style="margin-top:4px;">0 فواتير</div>
+        </div>
+        <div class="card kpi-card">
+          <div class="text-xs muted">إجمالي المبيعات</div>
+          <div id="salesAllTotal" class="text-xl mono" style="margin-top:4px; color:var(--primary);">0</div>
+          <div id="salesAllCount" class="text-xs muted" style="margin-top:4px;">0 فاتورة</div>
+        </div>
+        <div class="card kpi-card">
+          <div class="text-xs muted">صافي الأرباح المحققة</div>
+          <div id="salesAllProfit" class="text-xl mono" style="margin-top:4px; color:var(--success);">0</div>
+          <div id="salesProfitMargin" class="text-xs muted" style="margin-top:4px;">نسبة الربح: 0%</div>
+        </div>
+        <div class="card kpi-card">
+          <div class="text-xs muted">توزيع المبيعات حسب الصنف</div>
+          <div class="text-xs" style="margin-top:6px; display:flex; flex-direction:column; gap:4px;">
+            <div>📱 شاشات: <strong id="splitScreens" class="mono">0</strong></div>
+            <div>🔌 إكسسوارات: <strong id="splitAccessories" class="mono">0</strong></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card" style="overflow:hidden;">
+        <div style="padding:12px 14px; border-bottom:1px solid var(--border); display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+          <h2 style="margin:0; font-size:15px; font-weight:700;">سجل الفواتير</h2>
+          <span class="text-xs muted">يمكنك عرض الفاتورة أو إلغاؤها لإرجاع المخزون</span>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>رقم الفاتورة</th>
+                <th>التاريخ</th>
+                <th>الزبون</th>
+                <th>القطع</th>
+                <th>الدفع</th>
+                <th>الإجمالي</th>
+                <th>الربح</th>
+                <th>إجراءات</th>
+              </tr>
+            </thead>
+            <tbody id="salesTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 4: SETTINGS -->
+    <section id="tab-settings" class="tab-panel hidden">
+      <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(290px, 1fr)); gap:14px;">
+        <div class="card" style="padding:16px; display:flex; flex-direction:column; gap:12px;">
+          <h2 style="margin:0; font-size:15px; font-weight:700; padding-bottom:8px; border-bottom:1px solid var(--border);">بيانات المحل والعملة</h2>
+          <div>
+            <label class="text-xs muted" style="display:block; margin-bottom:4px;">اسم المحل (يظهر في الفواتير)</label>
+            <input id="settingShopName" type="text" class="input" />
+          </div>
+          <div>
+            <label class="text-xs muted" style="display:block; margin-bottom:4px;">رقم الهاتف / العنوان</label>
+            <input id="settingShopPhone" type="text" class="input" />
+          </div>
+          <div>
+            <label class="text-xs muted" style="display:block; margin-bottom:4px;">العملة المستخدمة</label>
+            <select id="settingCurrency" class="select">
+              <option value="د.م">الدرهم المغربي (د.م)</option>
+              <option value="ر.س">الريال السعودي (ر.س)</option>
+              <option value="د.إ">الدرهم الإماراتي (د.إ)</option>
+              <option value="د.ج">الدينار الجزائري (د.ج)</option>
+              <option value="د.ت">الدينار التونسي (د.ت)</option>
+              <option value="$">الدولار الأمريكي ($)</option>
+              <option value="€">اليورو (€)</option>
+            </select>
+          </div>
+          <button id="saveSettingsBtn" class="btn btn-primary" style="align-self:flex-start;">حفظ الإعدادات</button>
+        </div>
+
+        <div class="card" style="padding:16px; display:flex; flex-direction:column; gap:12px;">
+          <h2 style="margin:0; font-size:15px; font-weight:700; padding-bottom:8px; border-bottom:1px solid var(--border);">النسخ الاحتياطي والبيانات</h2>
+          <p class="text-xs muted" style="margin:0;">
+            تُحفظ جميع البيانات محلياً في جهازك وتعمل بدون إنترنت. يُنصح بتصدير نسخة احتياطية دورياً.
+          </p>
+          <div style="display:flex; flex-wrap:wrap; gap:8px;">
+            <button id="exportDataBtn" class="btn btn-secondary">تصدير نسخة احتياطية (JSON)</button>
+            <label class="btn btn-secondary">
+              استيراد نسخة احتياطية
+              <input id="importDataInput" type="file" accept=".json" class="hidden" />
+            </label>
+            <button id="resetDemoBtn" class="btn btn-danger">استعادة البيانات التجريبية</button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- MODAL: Add / Edit Product -->
+  <div id="productModal" class="modal-backdrop hidden">
+    <div class="modal-box">
+      <div style="display:flex; justify-content:space-between; align-items:center; padding-bottom:10px; border-bottom:1px solid var(--border); margin-bottom:12px;">
+        <h3 id="productModalTitle" style="margin:0; font-size:15px; font-weight:700;">إضافة منتج</h3>
+        <button id="closeProductModal" class="btn btn-sm">✕</button>
+      </div>
+      <form id="productForm" style="display:flex; flex-direction:column; gap:12px;">
+        <input type="hidden" id="prodId" />
+        <div class="form-grid">
+          <div>
+            <label class="text-xs muted" style="display:block; margin-bottom:4px;">اسم المنتج *</label>
+            <input id="prodName" type="text" required class="input" placeholder="مثال: شاشة iPhone 13 Pro" />
+          </div>
+          <div>
+            <label class="text-xs muted" style="display:block; margin-bottom:4px;">الصنف *</label>
+            <select id="prodCategory" required class="select">
+              <option value="screen">📱 شاشة هاتف</option>
+              <option value="accessory">🔌 إكسسوار</option>
+            </select>
+          </div>
+          <div>
+            <label class="text-xs muted" style="display:block; margin-bottom:4px;">الماركة / الموديل</label>
+            <input id="prodBrand" type="text" class="input" placeholder="Apple / Samsung / Anker" />
+          </div>
+          <div>
+            <label class="text-xs muted" style="display:block; margin-bottom:4px;">الجودة / المواصفة</label>
+            <input id="prodQuality" type="text" class="input" placeholder="OLED أصلي / Incell / 20W" />
+          </div>
+          <div>
+            <label class="text-xs muted" style="display:block; margin-bottom:4px;">رمز المنتج (SKU)</label>
+            <input id="prodSku" type="text" class="input mono" placeholder="SCR-IP13P" />
+          </div>
+          <div>
+            <label class="text-xs muted" style="display:block; margin-bottom:4px;">حد التنبيه للنقص</label>
+            <input id="prodMinStock" type="number" min="0" value="3" required class="input mono" />
+          </div>
+          <div>
+            <label class="text-xs muted" style="display:block; margin-bottom:4px;">سعر الشراء (التكلفة) *</label>
+            <input id="prodCost" type="number" min="0" step="0.5" required class="input mono" />
+          </div>
+          <div>
+            <label class="text-xs muted" style="display:block; margin-bottom:4px;">سعر البيع *</label>
+            <input id="prodPrice" type="number" min="0" step="0.5" required class="input mono" />
+          </div>
+          <div class="col-span-2">
+            <label class="text-xs muted" style="display:block; margin-bottom:4px;">الكمية المتوفرة بالمخزون *</label>
+            <input id="prodStock" type="number" min="0" required class="input mono" />
+          </div>
+        </div>
+        <div style="display:flex; justify-content:flex-end; gap:8px; padding-top:10px; border-top:1px solid var(--border);">
+          <button type="button" id="cancelProductModal" class="btn">إلغاء</button>
+          <button type="submit" class="btn btn-primary">حفظ المنتج</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: Quick Restock -->
+  <div id="restockModal" class="modal-backdrop hidden">
+    <div class="modal-box" style="max-width:360px;">
+      <h3 style="margin:0 0 6px 0; font-size:15px; font-weight:700;">تزويد المخزون</h3>
+      <p id="restockProductName" class="text-xs muted" style="margin:0 0 10px 0;"></p>
+      <label class="text-xs muted" style="display:block; margin-bottom:4px;">الكمية المضافة</label>
+      <input id="restockQty" type="number" min="1" value="5" class="input mono" style="margin-bottom:12px;" />
+      <div style="display:flex; justify-content:flex-end; gap:8px;">
+        <button id="closeRestockModal" class="btn btn-sm">إلغاء</button>
+        <button id="confirmRestockBtn" class="btn btn-primary btn-sm">إضافة للمخزون</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: Printable Receipt -->
+  <div id="receiptModal" class="modal-backdrop hidden">
+    <div class="modal-box" style="max-width:420px;">
+      <div id="receiptContent"></div>
+      <div class="no-print" style="display:flex; justify-content:flex-end; gap:8px; padding-top:12px; margin-top:12px; border-top:1px solid var(--border);">
+        <button id="closeReceiptModal" class="btn">إغلاق</button>
+        <button onclick="window.print()" class="btn btn-primary">طباعة الفاتورة</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = 'phone_shop_pos_v1';
+    const THEME_KEY = 'phone_shop_theme';
+
+    // Theme
+    if (localStorage.getItem(THEME_KEY) === 'dark') {
+      document.documentElement.classList.add('dark');
+    }
+    document.getElementById('themeToggle').addEventListener('click', () => {
+      document.documentElement.classList.toggle('dark');
+      localStorage.setItem(THEME_KEY, document.documentElement.classList.contains('dark') ? 'dark' : 'light');
+    });
+
+    // Service Worker & PWA Install
+    if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+      navigator.serviceWorker.register('./sw.js').catch(() => {});
+    }
+    let deferredPrompt = null;
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredPrompt = e;
+      document.getElementById('installBanner').classList.remove('hidden');
+    });
+    document.getElementById('installBtn').addEventListener('click', async () => {
+      if (!deferredPrompt) return;
+      deferredPrompt.prompt();
+      await deferredPrompt.userChoice;
+      deferredPrompt = null;
+      document.getElementById('installBanner').classList.add('hidden');
+    });
+
+    const DEFAULT_DATA = {
+      settings: {
+        shopName: 'متجر الأمل للشاشات والإكسسوارات',
+        shopPhone: '0600-000000',
+        currency: 'د.م'
+      },
+      products: [
+        { id: 'p1', name: 'شاشة iPhone 13 Pro', category: 'screen', brand: 'Apple', quality: 'OLED أصلي', sku: 'SCR-IP13P', cost: 650, price: 900, stock: 6, minStock: 3 },
+        { id: 'p2', name: 'شاشة iPhone 11', category: 'screen', brand: 'Apple', quality: 'Incell عالية الجودة', sku: 'SCR-IP11', cost: 220, price: 350, stock: 12, minStock: 4 },
+        { id: 'p3', name: 'شاشة Samsung A54 5G', category: 'screen', brand: 'Samsung', quality: 'Super AMOLED', sku: 'SCR-A54', cost: 480, price: 680, stock: 4, minStock: 3 },
+        { id: 'p4', name: 'شاشة Redmi Note 12', category: 'screen', brand: 'Xiaomi', quality: 'AMOLED', sku: 'SCR-RN12', cost: 310, price: 460, stock: 2, minStock: 3 },
+        { id: 'p5', name: 'شاشة Samsung A14', category: 'screen', brand: 'Samsung', quality: 'LCD أصلي', sku: 'SCR-A14', cost: 180, price: 290, stock: 9, minStock: 3 },
+        { id: 'p6', name: 'شاحن سريع 20W Type-C', category: 'accessory', brand: 'Anker', quality: 'PD Fast Charge', sku: 'ACC-CHG20', cost: 65, price: 120, stock: 18, minStock: 5 },
+        { id: 'p7', name: 'زجاج حماية 9D (ضد الكسر)', category: 'accessory', brand: 'متعدد', quality: 'Full Glue', sku: 'ACC-GLS9D', cost: 8, price: 30, stock: 45, minStock: 10 },
+        { id: 'p8', name: 'كابل شحن Lightning أصلي', category: 'accessory', brand: 'Baseus', quality: '1.2 متر مضفر', sku: 'ACC-CBL-L', cost: 30, price: 65, stock: 15, minStock: 5 },
+        { id: 'p9', name: 'سماعات بلوتوث لاسلكية', category: 'accessory', brand: 'Xiaomi', quality: 'TWS', sku: 'ACC-EAR', cost: 110, price: 190, stock: 2, minStock: 3 },
+        { id: 'p10', name: 'غطاء سيليكون شفاف MagSafe', category: 'accessory', brand: 'Apple', quality: 'مضاد للاصفرار', sku: 'ACC-CAS-M', cost: 20, price: 55, stock: 20, minStock: 5 }
+      ],
+      sales: []
+    };
+
+    let state = loadState();
+    let posCategory = 'all';
+    let cart = [];
+    let restockingProductId = null;
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && Array.isArray(parsed.products) && Array.isArray(parsed.sales) && parsed.settings) {
+            return parsed;
+          }
+        }
+      } catch (e) {}
+      return JSON.parse(JSON.stringify(DEFAULT_DATA));
+    }
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+
+    function fmtMoney(val) {
+      const num = Number(val || 0);
+      const formatted = Number.isInteger(num) ? num.toLocaleString('en-US') : num.toFixed(2);
+      return `${formatted} ${state.settings.currency}`;
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.remove('hidden');
+      clearTimeout(el._timer);
+      el._timer = setTimeout(() => el.classList.add('hidden'), 2800);
+    }
+
+    // Tabs
+    function setTab(tab) {
+      document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
+      document.getElementById(`tab-${tab}`).classList.remove('hidden');
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
+      renderAll();
+    }
+    document.querySelectorAll('.tab-btn').forEach(b => b.addEventListener('click', () => setTab(b.dataset.tab)));
+
+    // POS Category
+    function updatePosCatButtons() {
+      document.querySelectorAll('.pos-cat-btn').forEach(btn => {
+        btn.classList.toggle('btn-primary', btn.dataset.posCat === posCategory);
+      });
+    }
+    document.querySelectorAll('.pos-cat-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        posCategory = btn.dataset.posCat;
+        updatePosCatButtons();
+        renderPosGrid();
+      });
+    });
+
+    document.getElementById('posSearch').addEventListener('input', renderPosGrid);
+    document.getElementById('discountInput').addEventListener('input', renderCart);
+
+    function renderPosCard(p) {
+      const inCart = cart.find(c => c.id === p.id)?.qty || 0;
+      const available = p.stock - inCart;
+      const isOut = p.stock <= 0;
+      const isLow = p.stock > 0 && p.stock <= p.minStock;
+      const isScreen = p.category === 'screen';
+      const stockColor = isOut ? 'var(--error)' : isLow ? 'var(--warning)' : 'var(--muted)';
+
+      return `
+        <button onclick="addToCart('${p.id}')" ${available <= 0 ? 'disabled' : ''} class="prod-card">
+          <div style="width:100%;">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:6px;">
+              <span class="${isScreen ? 'tag-screen' : 'tag-acc'}">${isScreen ? 'شاشة هاتف' : 'إكسسوار'}</span>
+              <span class="text-xs mono" style="color:${stockColor}; font-weight:${(isOut || isLow) ? '700' : '500'};">
+                ${isOut ? 'نافذ (0)' : `المتوفر: ${available}`}
+              </span>
+            </div>
+            <div style="font-weight:700; margin-top:6px;">${escapeHtml(p.name)}</div>
+            <div class="text-xs muted" style="margin-top:2px;">${escapeHtml(p.brand || '')} ${p.quality ? '• ' + escapeHtml(p.quality) : ''}</div>
+          </div>
+          <div style="display:flex; justify-content:space-between; align-items:center; width:100%; padding-top:8px; border-top:1px solid var(--border);">
+            <span class="mono" style="font-weight:700; color:var(--primary);">${fmtMoney(p.price)}</span>
+            <span class="text-xs muted">${inCart > 0 ? `في السلة: ${inCart}` : '+ إضافة'}</span>
+          </div>
+        </button>
+      `;
+    }
+
+    function renderPosGrid() {
+      const q = document.getElementById('posSearch').value.trim().toLowerCase();
+      const filtered = state.products.filter(p => {
+        const matchCat = posCategory === 'all' || p.category === posCategory;
+        const matchQ = !q ||
+          p.name.toLowerCase().includes(q) ||
+          (p.brand || '').toLowerCase().includes(q) ||
+          (p.quality || '').toLowerCase().includes(q) ||
+          (p.sku || '').toLowerCase().includes(q);
+        return matchCat && matchQ;
+      });
+
+      const grid = document.getElementById('posGrid');
+      if (filtered.length === 0) {
+        grid.innerHTML = `<div class="card" style="padding:28px; text-align:center;" class="muted">لا توجد منتجات مطابقة للبحث</div>`;
+        return;
+      }
+
+      const screens = filtered.filter(p => p.category === 'screen');
+      const accessories = filtered.filter(p => p.category === 'accessory');
+      let html = '';
+
+      if (screens.length > 0 && (posCategory === 'all' || posCategory === 'screen')) {
+        html += `
+          <div>
+            <div class="sec-header sec-screen">
+              <strong>📱 قسم شاشات الهواتف</strong>
+              <span class="text-xs mono muted">${screens.length} صنف</span>
+            </div>
+            <div class="products-grid">${screens.map(renderPosCard).join('')}</div>
+          </div>
+        `;
+      }
+      if (accessories.length > 0 && (posCategory === 'all' || posCategory === 'accessory')) {
+        html += `
+          <div>
+            <div class="sec-header sec-acc">
+              <strong>🔌 قسم الإكسسوارات</strong>
+              <span class="text-xs mono muted">${accessories.length} صنف</span>
+            </div>
+            <div class="products-grid">${accessories.map(renderPosCard).join('')}</div>
+          </div>
+        `;
+      }
+      grid.innerHTML = html;
+    }
+
+    function addToCart(productId) {
+      const product = state.products.find(p => p.id === productId);
+      if (!product) return;
+      const existing = cart.find(c => c.id === productId);
+      if ((existing ? existing.qty : 0) >= product.stock) {
+        showToast('الكمية المطلوبة غير متوفرة في المخزون');
+        return;
+      }
+      if (existing) existing.qty += 1;
+      else cart.push({ id: product.id, name: product.name, cost: product.cost, price: product.price, category: product.category, qty: 1 });
+      renderCart();
+      renderPosGrid();
+    }
+
+    function updateCartQty(productId, delta) {
+      const item = cart.find(c => c.id === productId);
+      const product = state.products.find(p => p.id === productId);
+      if (!item || !product) return;
+      const next = item.qty + delta;
+      if (next <= 0) cart = cart.filter(c => c.id !== productId);
+      else if (next > product.stock) { showToast('وصلت للحد الأقصى المتوفر'); return; }
+      else item.qty = next;
+      renderCart();
+      renderPosGrid();
+    }
+
+    document.getElementById('clearCartBtn').addEventListener('click', () => {
+      cart = [];
+      document.getElementById('discountInput').value = 0;
+      renderCart();
+      renderPosGrid();
+    });
+
+    function renderCart() {
+      const container = document.getElementById('cartItems');
+      const checkoutBtn = document.getElementById('checkoutBtn');
+
+      if (cart.length === 0) {
+        container.innerHTML = `<div class="text-xs muted" style="padding:24px 0; text-align:center;">السلة فارغة. اضغط على أي منتج لإضافته.</div>`;
+        document.getElementById('cartSubtotal').textContent = fmtMoney(0);
+        document.getElementById('cartProfit').textContent = fmtMoney(0);
+        document.getElementById('cartTotal').textContent = fmtMoney(0);
+        checkoutBtn.disabled = true;
+        return;
+      }
+
+      container.innerHTML = cart.map(item => {
+        const isScreen = item.category === 'screen';
+        return `
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; padding:8px 10px; border-radius:9px; background:var(--bg); border:1px solid var(--border);">
+            <div style="min-width:0; flex:1;">
+              <div style="display:flex; align-items:center; gap:6px;">
+                <span class="${isScreen ? 'tag-screen' : 'tag-acc'}">${isScreen ? 'شاشة' : 'إكسسوار'}</span>
+                <span style="font-weight:600; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${escapeHtml(item.name)}</span>
+              </div>
+              <div class="text-xs muted mono" style="margin-top:2px;">${fmtMoney(item.price)} × ${item.qty}</div>
+            </div>
+            <div style="display:flex; align-items:center; gap:5px; flex-shrink:0;">
+              <button onclick="updateCartQty('${item.id}', -1)" class="btn btn-sm" style="width:28px; height:28px; padding:0;">-</button>
+              <span class="mono text-xs" style="width:20px; text-align:center; font-weight:700;">${item.qty}</span>
+              <button onclick="updateCartQty('${item.id}', 1)" class="btn btn-sm" style="width:28px; height:28px; padding:0;">+</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      const subtotal = cart.reduce((s, i) => s + i.price * i.qty, 0);
+      const totalCost = cart.reduce((s, i) => s + i.cost * i.qty, 0);
+      const discount = Math.max(0, Number(document.getElementById('discountInput').value || 0));
+      const total = Math.max(0, subtotal - discount);
+      const profit = total - totalCost;
+
+      document.getElementById('cartSubtotal').textContent = fmtMoney(subtotal);
+      document.getElementById('cartProfit').textContent = fmtMoney(profit);
+      document.getElementById('cartTotal').textContent = fmtMoney(total);
+      checkoutBtn.disabled = false;
+    }
+
+    document.getElementById('checkoutBtn').addEventListener('click', () => {
+      if (cart.length === 0) return;
+      const subtotal = cart.reduce((s, i) => s + i.price * i.qty, 0);
+      const totalCost = cart.reduce((s, i) => s + i.cost * i.qty, 0);
+      const discount = Math.max(0, Number(document.getElementById('discountInput').value || 0));
+      const total = Math.max(0, subtotal - discount);
+      const profit = total - totalCost;
+
+      for (const item of cart) {
+        const prod = state.products.find(p => p.id === item.id);
+        if (!prod || prod.stock < item.qty) {
+          showToast(`الكمية غير كافية: ${item.name}`);
+          return;
+        }
+      }
+      for (const item of cart) {
+        const prod = state.products.find(p => p.id === item.id);
+        prod.stock -= item.qty;
+      }
+
+      const invoice = {
+        id: 'INV-' + Date.now().toString().slice(-6),
+        date: new Date().toISOString(),
+        customer: document.getElementById('customerName').value.trim() || 'زبون نقدي',
+        payment: document.getElementById('paymentMethod').value,
+        items: cart.map(i => ({ ...i })),
+        subtotal, discount, total, cost: totalCost, profit
+      };
+
+      state.sales.unshift(invoice);
+      saveState();
+      cart = [];
+      document.getElementById('discountInput').value = 0;
+      document.getElementById('customerName').value = '';
+      renderAll();
+      showReceipt(invoice.id);
+      showToast('تم تسجيل البيع وتحديث المخزون بنجاح');
+    });
+
+    // INVENTORY
+    document.getElementById('invSearch').addEventListener('input', renderInventory);
+    document.getElementById('invFilterCat').addEventListener('change', renderInventory);
+
+    function renderInventory() {
+      let totalUnits = 0, screenUnits = 0, accUnits = 0;
+      let costVal = 0, sellVal = 0, lowCount = 0, outCount = 0;
+
+      state.products.forEach(p => {
+        totalUnits += p.stock;
+        if (p.category === 'screen') screenUnits += p.stock;
+        else accUnits += p.stock;
+        costVal += p.cost * p.stock;
+        sellVal += p.price * p.stock;
+        if (p.stock <= 0) outCount++;
+        else if (p.stock <= p.minStock) lowCount++;
+      });
+
+      document.getElementById('invTotalUnits').textContent = totalUnits.toLocaleString('en-US');
+      document.getElementById('invBreakdown').textContent = `${screenUnits} شاشة • ${accUnits} إكسسوار`;
+      document.getElementById('invCostValue').textContent = fmtMoney(costVal);
+      document.getElementById('invSellValue').textContent = fmtMoney(sellVal);
+      document.getElementById('invExpectedProfit').textContent = `ربح متوقع: ${fmtMoney(sellVal - costVal)}`;
+      document.getElementById('invLowCount').textContent = lowCount + outCount;
+      document.getElementById('invOutCount').textContent = `${outCount} منتج نافذ`;
+
+      const alertTotal = lowCount + outCount;
+      const badge = document.getElementById('lowStockBadge');
+      if (alertTotal > 0) { badge.textContent = alertTotal; badge.classList.remove('hidden'); }
+      else badge.classList.add('hidden');
+
+      const q = document.getElementById('invSearch').value.trim().toLowerCase();
+      const filterCat = document.getElementById('invFilterCat').value;
+
+      const filtered = state.products.filter(p => {
+        const matchQ = !q || p.name.toLowerCase().includes(q) || (p.brand || '').toLowerCase().includes(q) || (p.sku || '').toLowerCase().includes(q);
+        if (!matchQ) return false;
+        if (filterCat === 'screen') return p.category === 'screen';
+        if (filterCat === 'accessory') return p.category === 'accessory';
+        if (filterCat === 'low') return p.stock <= p.minStock;
+        return true;
+      });
+
+      const container = document.getElementById('inventoryContainer');
+      if (filtered.length === 0) {
+        container.innerHTML = `<div class="card muted" style="padding:24px; text-align:center;">لا توجد منتجات مطابقة</div>`;
+        return;
+      }
+
+      const screens = filtered.filter(p => p.category === 'screen');
+      const accessories = filtered.filter(p => p.category === 'accessory');
+
+      function renderInvSection(title, icon, secClass, items) {
+        if (items.length === 0) return '';
+        const secUnits = items.reduce((s, p) => s + p.stock, 0);
+        const secCost = items.reduce((s, p) => s + p.cost * p.stock, 0);
+        const secSell = items.reduce((s, p) => s + p.price * p.stock, 0);
+
+        const rows = items.map(p => {
+          const margin = p.price - p.cost;
+          const stockStyle = p.stock <= 0 ? 'color:var(--error); font-weight:700;' : p.stock <= p.minStock ? 'color:var(--warning); font-weight:700;' : '';
+          return `
+            <tr>
+              <td>
+                <div style="font-weight:600;">${escapeHtml(p.name)}</div>
+                <div class="text-xs muted">${escapeHtml(p.brand || '')} ${p.quality ? '• ' + escapeHtml(p.quality) : ''} ${p.sku ? '• ' + escapeHtml(p.sku) : ''}</div>
+              </td>
+              <td class="mono">${fmtMoney(p.cost)}</td>
+              <td class="mono" style="font-weight:700;">${fmtMoney(p.price)}</td>
+              <td class="mono" style="color:var(--success);">${fmtMoney(margin)}</td>
+              <td class="mono" style="${stockStyle}">${p.stock}</td>
+              <td class="mono">${fmtMoney(p.cost * p.stock)}</td>
+              <td style="white-space:nowrap;">
+                <button onclick="openRestock('${p.id}')" class="btn btn-sm">+ تزويد</button>
+                <button onclick="openEditProduct('${p.id}')" class="btn btn-sm">تعديل</button>
+                <button onclick="deleteProduct('${p.id}')" class="btn btn-sm btn-danger">حذف</button>
+              </td>
+            </tr>
+          `;
+        }).join('');
+
+        return `
+          <div class="card" style="overflow:hidden;">
+            <div class="${secClass}" style="padding:12px 14px; border-bottom:1px solid var(--border); display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:8px;">
+              <div style="display:flex; align-items:center; gap:8px; font-weight:700;">
+                <span>${icon} ${title}</span>
+                <span class="btn-secondary mono text-xs" style="padding:2px 8px; border-radius:999px;">${items.length} صنف</span>
+              </div>
+              <div style="display:flex; flex-wrap:wrap; gap:12px;" class="text-xs muted">
+                <span>القطع: <strong class="mono" style="color:var(--fg);">${secUnits}</strong></span>
+                <span>التكلفة: <strong class="mono" style="color:var(--fg);">${fmtMoney(secCost)}</strong></span>
+                <span>قيمة البيع: <strong class="mono" style="color:var(--primary);">${fmtMoney(secSell)}</strong></span>
+              </div>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>المنتج / الموديل</th>
+                    <th>سعر الشراء</th>
+                    <th>سعر البيع</th>
+                    <th>الهامش</th>
+                    <th>المتوفر</th>
+                    <th>قيمة المخزون</th>
+                    <th>إجراءات</th>
+                  </tr>
+                </thead>
+                <tbody>${rows}</tbody>
+              </table>
+            </div>
+          </div>
+        `;
+      }
+
+      container.innerHTML =
+        renderInvSection('مخزون شاشات الهواتف', '📱', 'sec-screen', screens) +
+        renderInvSection('مخزون الإكسسوارات', '🔌', 'sec-acc', accessories);
+    }
+
+    // Add / Edit Product Modal
+    const productModal = document.getElementById('productModal');
+    function openAddWithCategory(cat) {
+      document.getElementById('productModalTitle').textContent = cat === 'screen' ? 'إضافة شاشة هاتف جديدة' : 'إضافة إكسسوار جديد';
+      document.getElementById('productForm').reset();
+      document.getElementById('prodId').value = '';
+      document.getElementById('prodCategory').value = cat;
+      document.getElementById('prodMinStock').value = 3;
+      productModal.classList.remove('hidden');
+    }
+    document.getElementById('openAddScreenBtn').addEventListener('click', () => openAddWithCategory('screen'));
+    document.getElementById('openAddAccessoryBtn').addEventListener('click', () => openAddWithCategory('accessory'));
+
+    function openEditProduct(id) {
+      const p = state.products.find(x => x.id === id);
+      if (!p) return;
+      document.getElementById('productModalTitle').textContent = 'تعديل بيانات المنتج';
+      document.getElementById('prodId').value = p.id;
+      document.getElementById('prodName').value = p.name;
+      document.getElementById('prodCategory').value = p.category;
+      document.getElementById('prodBrand').value = p.brand || '';
+      document.getElementById('prodQuality').value = p.quality || '';
+      document.getElementById('prodSku').value = p.sku || '';
+      document.getElementById('prodMinStock').value = p.minStock;
+      document.getElementById('prodCost').value = p.cost;
+      document.getElementById('prodPrice').value = p.price;
+      document.getElementById('prodStock').value = p.stock;
+      productModal.classList.remove('hidden');
+    }
+
+    document.getElementById('closeProductModal').addEventListener('click', () => productModal.classList.add('hidden'));
+    document.getElementById('cancelProductModal').addEventListener('click', () => productModal.classList.add('hidden'));
+
+    document.getElementById('productForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const id = document.getElementById('prodId').value;
+      const item = {
+        id: id || 'p_' + Date.now(),
+        name: document.getElementById('prodName').value.trim(),
+        category: document.getElementById('prodCategory').value,
+        brand: document.getElementById('prodBrand').value.trim(),
+        quality: document.getElementById('prodQuality').value.trim(),
+        sku: document.getElementById('prodSku').value.trim(),
+        minStock: Number(document.getElementById('prodMinStock').value || 0),
+        cost: Number(document.getElementById('prodCost').value || 0),
+        price: Number(document.getElementById('prodPrice').value || 0),
+        stock: Number(document.getElementById('prodStock').value || 0)
+      };
+
+      if (id) {
+        const idx = state.products.findIndex(x => x.id === id);
+        if (idx !== -1) state.products[idx] = item;
+        showToast('تم تحديث المنتج');
+      } else {
+        state.products.unshift(item);
+        showToast('تمت إضافة المنتج إلى المخزون');
+      }
+      saveState();
+      productModal.classList.add('hidden');
+      renderAll();
+    });
+
+    function deleteProduct(id) {
+      if (!confirm('هل تريد حذف هذا المنتج من المخزون؟')) return;
+      state.products = state.products.filter(p => p.id !== id);
+      cart = cart.filter(c => c.id !== id);
+      saveState();
+      renderAll();
+      showToast('تم حذف المنتج');
+    }
+
+    // Restock
+    const restockModal = document.getElementById('restockModal');
+    function openRestock(id) {
+      const p = state.products.find(x => x.id === id);
+      if (!p) return;
+      restockingProductId = id;
+      document.getElementById('restockProductName').textContent = `${p.name} (الحالي: ${p.stock})`;
+      document.getElementById('restockQty').value = 5;
+      restockModal.classList.remove('hidden');
+    }
+    document.getElementById('closeRestockModal').addEventListener('click', () => restockModal.classList.add('hidden'));
+    document.getElementById('confirmRestockBtn').addEventListener('click', () => {
+      const qty = Number(document.getElementById('restockQty').value || 0);
+      if (qty <= 0) return;
+      const p = state.products.find(x => x.id === restockingProductId);
+      if (p) {
+        p.stock += qty;
+        saveState();
+        renderAll();
+        showToast(`تمت إضافة ${qty} قطعة إلى ${p.name}`);
+      }
+      restockModal.classList.add('hidden');
+    });
+
+    // SALES
+    function renderSales() {
+      const todayStr = new Date().toISOString().slice(0, 10);
+      let todayTotal = 0, todayCount = 0, allTotal = 0, allProfit = 0, screensRev = 0, accRev = 0;
+
+      state.sales.forEach(s => {
+        allTotal += s.total;
+        allProfit += s.profit;
+        if (s.date.slice(0, 10) === todayStr) { todayTotal += s.total; todayCount++; }
+        s.items.forEach(i => {
+          if (i.category === 'screen') screensRev += i.price * i.qty;
+          else accRev += i.price * i.qty;
+        });
+      });
+
+      document.getElementById('salesTodayTotal').textContent = fmtMoney(todayTotal);
+      document.getElementById('salesTodayCount').textContent = `${todayCount} فواتير`;
+      document.getElementById('salesAllTotal').textContent = fmtMoney(allTotal);
+      document.getElementById('salesAllCount').textContent = `${state.sales.length} فاتورة`;
+      document.getElementById('salesAllProfit').textContent = fmtMoney(allProfit);
+      const marginPct = allTotal > 0 ? ((allProfit / allTotal) * 100).toFixed(1) : 0;
+      document.getElementById('salesProfitMargin').textContent = `نسبة الربح: ${marginPct}%`;
+      document.getElementById('splitScreens').textContent = fmtMoney(screensRev);
+      document.getElementById('splitAccessories').textContent = fmtMoney(accRev);
+
+      const tbody = document.getElementById('salesTableBody');
+      if (state.sales.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="8" class="muted" style="padding:24px; text-align:center;">لا توجد مبيعات مسجلة حتى الآن</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = state.sales.map(s => {
+        const d = new Date(s.date);
+        const dateStr = d.toLocaleDateString('ar-MA') + ' ' + d.toLocaleTimeString('ar-MA', { hour: '2-digit', minute: '2-digit' });
+        const qtySum = s.items.reduce((a, b) => a + b.qty, 0);
+        return `
+          <tr>
+            <td class="mono" style="font-weight:700;">${escapeHtml(s.id)}</td>
+            <td class="text-xs muted">${dateStr}</td>
+            <td>${escapeHtml(s.customer)}</td>
+            <td class="mono">${qtySum}</td>
+            <td class="text-xs">${escapeHtml(s.payment)}</td>
+            <td class="mono" style="font-weight:700;">${fmtMoney(s.total)}</td>
+            <td class="mono" style="color:var(--success);">${fmtMoney(s.profit)}</td>
+            <td style="white-space:nowrap;">
+              <button onclick="showReceipt('${s.id}')" class="btn btn-sm">الفاتورة</button>
+              <button onclick="refundSale('${s.id}')" class="btn btn-sm btn-danger">إرجاع</button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function refundSale(saleId) {
+      if (!confirm('هل تريد إلغاء هذه الفاتورة وإرجاع القطع إلى المخزون؟')) return;
+      const sale = state.sales.find(s => s.id === saleId);
+      if (!sale) return;
+      sale.items.forEach(item => {
+        const prod = state.products.find(p => p.id === item.id);
+        if (prod) prod.stock += item.qty;
+      });
+      state.sales = state.sales.filter(s => s.id !== saleId);
+      saveState();
+      renderAll();
+      showToast('تم إلغاء الفاتورة وإرجاع الكميات للمخزون');
+    }
+
+    // RECEIPT
+    const receiptModal = document.getElementById('receiptModal');
+    function showReceipt(saleId) {
+      const s = state.sales.find(x => x.id === saleId);
+      if (!s) return;
+      const d = new Date(s.date);
+      const dateStr = d.toLocaleDateString('ar-MA') + ' ' + d.toLocaleTimeString('ar-MA', { hour: '2-digit', minute: '2-digit' });
+
+      document.getElementById('receiptContent').innerHTML = `
+        <div style="text-align:center; padding-bottom:10px; border-bottom:1px solid var(--border); margin-bottom:10px;">
+          <div style="font-size:16px; font-weight:700;">${escapeHtml(state.settings.shopName)}</div>
+          <div class="text-xs muted">${escapeHtml(state.settings.shopPhone)}</div>
+          <div class="text-xs mono" style="margin-top:4px;">فاتورة رقم: ${escapeHtml(s.id)}</div>
+          <div class="text-xs muted">${dateStr}</div>
+        </div>
+        <div style="display:flex; justify-content:space-between; margin-bottom:10px;" class="text-xs">
+          <span>الزبون: <strong>${escapeHtml(s.customer)}</strong></span>
+          <span>الدفع: <strong>${escapeHtml(s.payment)}</strong></span>
+        </div>
+        <table class="text-xs" style="border-top:1px solid var(--border); border-bottom:1px solid var(--border); margin-bottom:10px;">
+          <thead>
+            <tr>
+              <th style="padding:6px 0;">المنتج</th>
+              <th style="padding:6px 0; text-align:center;">الكمية</th>
+              <th style="padding:6px 0; text-align:left;">المجموع</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${s.items.map(i => `
+              <tr>
+                <td style="padding:6px 0;"><span class="muted">[${i.category === 'screen' ? 'شاشة' : 'إكسسوار'}]</span> ${escapeHtml(i.name)}</td>
+                <td style="padding:6px 0; text-align:center;" class="mono">${i.qty}</td>
+                <td style="padding:6px 0; text-align:left;" class="mono">${fmtMoney(i.price * i.qty)}</td>
+              </tr>
+            `).join('')}
+          </tbody>
+        </table>
+        <div style="display:flex; flex-direction:column; gap:4px;" class="text-xs">
+          <div style="display:flex; justify-content:space-between;"><span>المجموع الفرعي</span><span class="mono">${fmtMoney(s.subtotal)}</span></div>
+          ${s.discount > 0 ? `<div style="display:flex; justify-content:space-between;"><span>الخصم</span><span class="mono">-${fmtMoney(s.discount)}</span></div>` : ''}
+          <div style="display:flex; justify-content:space-between; font-size:14px; font-weight:700; padding-top:6px; border-top:1px solid var(--border);">
+            <span>الإجمالي المدفوع</span><span class="mono">${fmtMoney(s.total)}</span>
+          </div>
+        </div>
+        <div class="text-xs muted" style="text-align:center; margin-top:12px;">شكراً لتعاملكم معنا!</div>
+      `;
+      receiptModal.classList.remove('hidden');
+    }
+    document.getElementById('closeReceiptModal').addEventListener('click', () => receiptModal.classList.add('hidden'));
+
+    // SETTINGS
+    function renderSettings() {
+      document.getElementById('headerShopName').textContent = state.settings.shopName;
+      document.getElementById('settingShopName').value = state.settings.shopName;
+      document.getElementById('settingShopPhone').value = state.settings.shopPhone;
+      document.getElementById('settingCurrency').value = state.settings.currency;
+    }
+
+    document.getElementById('saveSettingsBtn').addEventListener('click', () => {
+      state.settings.shopName = document.getElementById('settingShopName').value.trim() || 'متجر الشاشات والإكسسوارات';
+      state.settings.shopPhone = document.getElementById('settingShopPhone').value.trim();
+      state.settings.currency = document.getElementById('settingCurrency').value;
+      saveState();
+      renderAll();
+      showToast('تم حفظ الإعدادات بنجاح');
+    });
+
+    document.getElementById('exportDataBtn').addEventListener('click', () => {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `backup_phone_shop_${new Date().toISOString().slice(0, 10)}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+    });
+
+    document.getElementById('importDataInput').addEventListener('change', (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        try {
+          const parsed = JSON.parse(ev.target.result);
+          if (parsed && Array.isArray(parsed.products) && Array.isArray(parsed.sales) && parsed.settings) {
+            state = parsed;
+            cart = [];
+            saveState();
+            renderAll();
+            showToast('تم استيراد النسخة الاحتياطية بنجاح');
+          } else showToast('ملف غير صالح');
+        } catch { showToast('تعذر قراءة الملف'); }
+      };
+      reader.readAsText(file);
+      e.target.value = '';
+    });
+
+    document.getElementById('resetDemoBtn').addEventListener('click', () => {
+      if (!confirm('هل تريد مسح البيانات الحالية واستعادة البيانات التجريبية؟')) return;
+      state = JSON.parse(JSON.stringify(DEFAULT_DATA));
+      cart = [];
+      saveState();
+      renderAll();
+      showToast('تمت استعادة البيانات التجريبية');
+    });
+
+    function renderAll() {
+      renderSettings();
+      updatePosCatButtons();
+      renderPosGrid();
+      renderCart();
+      renderInventory();
+      renderSales();
+    }
+
+    setTab('pos');
+  </script>
+</body>
+</html>
