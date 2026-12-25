@@ -254,6 +254,10 @@
             <span>الديون (كريدي)</span>
             <span id="debtCountBadge" class="badge-count hidden" style="background:var(--error);">0</span>
           </button>
+          <button data-tab="retour" class="tab-btn">
+            <span>الرتور (مشكل)</span>
+            <span id="retourBadge" class="badge-count hidden" style="background:var(--warning);">0</span>
+          </button>
           <button data-tab="settings" class="tab-btn">الإعدادات</button>
         </nav>
         <button id="themeToggle" class="btn btn-sm" title="تبديل المظهر الفاتح/الداكن">🌓</button>
@@ -502,7 +506,111 @@
       </div>
     </section>
 
-    <!-- TAB 5: SETTINGS -->
+    <!-- TAB 5: RETOUR (الرتور - المنتوجات المعطوبة / فيها مشكل) -->
+    <section id="tab-retour" class="tab-panel hidden">
+      <div class="kpi-grid">
+        <div class="card kpi-card">
+          <div class="text-xs muted">رتور قيد الانتظار (عندنا)</div>
+          <div id="retourPendingUnits" class="text-xl mono" style="margin-top:4px; color:var(--warning);">0</div>
+          <div id="retourPendingSplit" class="text-xs muted" style="margin-top:4px;">0 شاشة • 0 إكسسوار</div>
+        </div>
+        <div class="card kpi-card">
+          <div class="text-xs muted">قيمة الرتور المعلقة (سعر الشراء)</div>
+          <div id="retourPendingCost" class="text-xl mono" style="margin-top:4px;">0</div>
+          <div class="text-xs muted" style="margin-top:4px;">في انتظار الإرجاع للمورد</div>
+        </div>
+        <div class="card kpi-card">
+          <div class="text-xs muted">تم تعويضها من المورد</div>
+          <div id="retourResolvedUnits" class="text-xl mono" style="margin-top:4px; color:var(--success);">0</div>
+          <div id="retourResolvedCost" class="text-xs" style="margin-top:4px; color:var(--success);">بقيمة: 0</div>
+        </div>
+        <div class="card kpi-card">
+          <div class="text-xs muted">تالف نهائياً (خسارة)</div>
+          <div id="retourLossCost" class="text-xl mono" style="margin-top:4px; color:var(--error);">0</div>
+          <div id="retourLossUnits" class="text-xs muted" style="margin-top:4px;">0 قطعة تالفة</div>
+        </div>
+      </div>
+
+      <div class="card" style="padding:12px; margin-bottom:14px; display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px;">
+        <div style="display:flex; flex-wrap:wrap; gap:8px; flex:1; min-width:220px;">
+          <input id="retourSearch" type="text" class="input" style="flex:1; min-width:170px;" placeholder="بحث في الرتور (اسم المنتج، المشكل، المورد)..." />
+          <select id="retourFilter" class="select" style="width:auto; min-width:160px;">
+            <option value="all">كل الرتور</option>
+            <option value="pending">قيد الانتظار فقط</option>
+            <option value="resolved">تم تعويضها</option>
+            <option value="loss">تالف نهائياً</option>
+            <option value="screen">شاشات فقط</option>
+            <option value="accessory">إكسسوارات فقط</option>
+          </select>
+        </div>
+        <button id="openAddRetourBtn" class="btn btn-primary">+ تسجيل رتور (منتج فيه مشكل)</button>
+      </div>
+
+      <div class="card" style="overflow:hidden;">
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>التاريخ</th>
+                <th>المنتج والصنف</th>
+                <th>الكمية</th>
+                <th>المصدر</th>
+                <th>وصف المشكل</th>
+                <th>المورد</th>
+                <th>التكلفة</th>
+                <th>الحالة</th>
+                <th>إجراءات</th>
+              </tr>
+            </thead>
+            <tbody id="retourTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- MODAL: Add Retour -->
+    <div id="retourModal" class="modal-backdrop hidden">
+      <div class="modal-box">
+        <div style="display:flex; justify-content:space-between; align-items:center; padding-bottom:10px; border-bottom:1px solid var(--border); margin-bottom:12px;">
+          <h3 style="margin:0; font-size:15px; font-weight:700;">تسجيل رتور (منتج فيه مشكل)</h3>
+          <button id="closeRetourModal" class="btn btn-sm">✕</button>
+        </div>
+        <form id="retourForm" style="display:flex; flex-direction:column; gap:12px;">
+          <div class="form-grid">
+            <div class="col-span-2">
+              <label class="text-xs muted" style="display:block; margin-bottom:4px;">اختر المنتج *</label>
+              <select id="retourProductId" required class="select"></select>
+            </div>
+            <div>
+              <label class="text-xs muted" style="display:block; margin-bottom:4px;">الكمية المعطوبة *</label>
+              <input id="retourQty" type="number" min="1" value="1" required class="input mono" />
+            </div>
+            <div>
+              <label class="text-xs muted" style="display:block; margin-bottom:4px;">مصدر المشكل *</label>
+              <select id="retourSource" required class="select">
+                <option value="stock">من مخزون المحل (يُخصم من المخزون الصالح)</option>
+                <option value="customer">رجع من زبون (لا يُضاف للمخزون الصالح)</option>
+                <option value="supplier">وصل معطوباً من المورد</option>
+              </select>
+            </div>
+            <div class="col-span-2">
+              <label class="text-xs muted" style="display:block; margin-bottom:4px;">وصف المشكل *</label>
+              <input id="retourReason" type="text" required class="input" placeholder="مثال: التاتش لا يعمل / خطوط في الشاشة / لا يشحن" />
+            </div>
+            <div class="col-span-2">
+              <label class="text-xs muted" style="display:block; margin-bottom:4px;">اسم المورد (لإرجاعه له لاحقاً)</label>
+              <input id="retourSupplier" type="text" class="input" placeholder="مثال: شركة النور / المورد أحمد" />
+            </div>
+          </div>
+          <div style="display:flex; justify-content:flex-end; gap:8px; padding-top:10px; border-top:1px solid var(--border);">
+            <button type="button" id="cancelRetourModal" class="btn">إلغاء</button>
+            <button type="submit" class="btn btn-primary">حفظ في سجل الرتور</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- TAB 6: SETTINGS -->
     <section id="tab-settings" class="tab-panel hidden">
       <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(290px, 1fr)); gap:14px;">
         <div class="card" style="padding:16px; display:flex; flex-direction:column; gap:12px;">
@@ -692,7 +800,8 @@
         { id: 'p9', name: 'سماعات بلوتوث لاسلكية', category: 'accessory', brand: 'Xiaomi', quality: 'TWS', sku: 'ACC-EAR', cost: 110, price: 190, stock: 2, minStock: 3 },
         { id: 'p10', name: 'غطاء سيليكون شفاف MagSafe', category: 'accessory', brand: 'Apple', quality: 'مضاد للاصفرار', sku: 'ACC-CAS-M', cost: 20, price: 55, stock: 20, minStock: 5 }
       ],
-      sales: []
+      sales: [],
+      retours: []
     };
 
     let state = loadState();
@@ -707,6 +816,7 @@
         if (raw) {
           const parsed = JSON.parse(raw);
           if (parsed && Array.isArray(parsed.products) && Array.isArray(parsed.sales) && parsed.settings) {
+            if (!Array.isArray(parsed.retours)) parsed.retours = [];
             return parsed;
           }
         }
@@ -1552,6 +1662,189 @@
       showToast('تمت استعادة البيانات التجريبية');
     });
 
+    // RETOUR (المنتوجات التي فيها مشكل)
+    const retourModal = document.getElementById('retourModal');
+    document.getElementById('retourSearch').addEventListener('input', renderRetour);
+    document.getElementById('retourFilter').addEventListener('change', renderRetour);
+
+    document.getElementById('openAddRetourBtn').addEventListener('click', () => {
+      const sel = document.getElementById('retourProductId');
+      const screens = state.products.filter(p => p.category === 'screen');
+      const accs = state.products.filter(p => p.category === 'accessory');
+      sel.innerHTML =
+        `<optgroup label="📱 شاشات الهواتف">${screens.map(p => `<option value="${p.id}">${escapeHtml(p.name)} (المتوفر: ${p.stock})</option>`).join('')}</optgroup>` +
+        `<optgroup label="🔌 الإكسسوارات">${accs.map(p => `<option value="${p.id}">${escapeHtml(p.name)} (المتوفر: ${p.stock})</option>`).join('')}</optgroup>`;
+      document.getElementById('retourForm').reset();
+      document.getElementById('retourQty').value = 1;
+      retourModal.classList.remove('hidden');
+    });
+
+    document.getElementById('closeRetourModal').addEventListener('click', () => retourModal.classList.add('hidden'));
+    document.getElementById('cancelRetourModal').addEventListener('click', () => retourModal.classList.add('hidden'));
+
+    document.getElementById('retourForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const prodId = document.getElementById('retourProductId').value;
+      const qty = Math.max(1, Number(document.getElementById('retourQty').value || 1));
+      const source = document.getElementById('retourSource').value;
+      const reason = document.getElementById('retourReason').value.trim();
+      const supplier = document.getElementById('retourSupplier').value.trim() || 'غير محدد';
+
+      const prod = state.products.find(p => p.id === prodId);
+      if (!prod) return;
+
+      if (source === 'stock') {
+        if (prod.stock < qty) {
+          showToast('الكمية المحددة أكبر من المتوفر في المخزون الصالح');
+          return;
+        }
+        prod.stock -= qty;
+      }
+
+      state.retours.unshift({
+        id: 'RET-' + Date.now().toString().slice(-6),
+        date: new Date().toISOString(),
+        productId: prod.id,
+        productName: prod.name,
+        category: prod.category,
+        cost: prod.cost,
+        qty,
+        source,
+        reason,
+        supplier,
+        status: 'pending'
+      });
+
+      saveState();
+      retourModal.classList.add('hidden');
+      renderAll();
+      showToast('تم تسجيل المنتوج في قائمة الرتور');
+    });
+
+    function resolveRetour(id, addBackToStock) {
+      const r = state.retours.find(x => x.id === id);
+      if (!r || r.status !== 'pending') return;
+      if (addBackToStock) {
+        const prod = state.products.find(p => p.id === r.productId);
+        if (prod) prod.stock += r.qty;
+      }
+      r.status = 'resolved';
+      saveState();
+      renderAll();
+      showToast(addBackToStock ? 'تم تعويض القطع وإرجاع السليمة للمخزون' : 'تم تسوية الرتور مع المورد');
+    }
+
+    function markRetourLoss(id) {
+      const r = state.retours.find(x => x.id === id);
+      if (!r || r.status !== 'pending') return;
+      r.status = 'loss';
+      saveState();
+      renderAll();
+      showToast('تم تسجيل القطع كتالف نهائي');
+    }
+
+    function deleteRetour(id) {
+      if (!confirm('هل تريد حذف هذا السجل من الرتور؟')) return;
+      state.retours = state.retours.filter(x => x.id !== id);
+      saveState();
+      renderAll();
+      showToast('تم حذف السجل');
+    }
+
+    function renderRetour() {
+      const list = state.retours || [];
+      let pendingUnits = 0, pendingScreens = 0, pendingAcc = 0, pendingCost = 0;
+      let resolvedUnits = 0, resolvedCost = 0, lossUnits = 0, lossCost = 0;
+
+      list.forEach(r => {
+        const costTotal = r.cost * r.qty;
+        if (r.status === 'pending') {
+          pendingUnits += r.qty;
+          pendingCost += costTotal;
+          if (r.category === 'screen') pendingScreens += r.qty;
+          else pendingAcc += r.qty;
+        } else if (r.status === 'resolved') {
+          resolvedUnits += r.qty;
+          resolvedCost += costTotal;
+        } else if (r.status === 'loss') {
+          lossUnits += r.qty;
+          lossCost += costTotal;
+        }
+      });
+
+      document.getElementById('retourPendingUnits').textContent = pendingUnits;
+      document.getElementById('retourPendingSplit').textContent = `${pendingScreens} شاشة • ${pendingAcc} إكسسوار`;
+      document.getElementById('retourPendingCost').textContent = fmtMoney(pendingCost);
+      document.getElementById('retourResolvedUnits').textContent = resolvedUnits;
+      document.getElementById('retourResolvedCost').textContent = `بقيمة: ${fmtMoney(resolvedCost)}`;
+      document.getElementById('retourLossCost').textContent = fmtMoney(lossCost);
+      document.getElementById('retourLossUnits').textContent = `${lossUnits} قطعة تالفة`;
+
+      const badge = document.getElementById('retourBadge');
+      if (pendingUnits > 0) { badge.textContent = pendingUnits; badge.classList.remove('hidden'); }
+      else badge.classList.add('hidden');
+
+      const q = document.getElementById('retourSearch').value.trim().toLowerCase();
+      const f = document.getElementById('retourFilter').value;
+
+      const filtered = list.filter(r => {
+        const matchQ = !q ||
+          r.productName.toLowerCase().includes(q) ||
+          (r.reason || '').toLowerCase().includes(q) ||
+          (r.supplier || '').toLowerCase().includes(q);
+        if (!matchQ) return false;
+        if (f === 'pending' || f === 'resolved' || f === 'loss') return r.status === f;
+        if (f === 'screen' || f === 'accessory') return r.category === f;
+        return true;
+      });
+
+      const tbody = document.getElementById('retourTableBody');
+      if (filtered.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="9" class="muted" style="padding:24px; text-align:center;">لا توجد منتوجات في الرتور حالياً</td></tr>`;
+        return;
+      }
+
+      const sourceLabels = { stock: 'من المخزون', customer: 'رجع من زبون', supplier: 'من المورد' };
+
+      tbody.innerHTML = filtered.map(r => {
+        const d = new Date(r.date);
+        const dateStr = d.toLocaleDateString('ar-MA');
+        const isScreen = r.category === 'screen';
+        const statusHtml = r.status === 'pending'
+          ? `<span class="tag-acc">قيد الانتظار</span>`
+          : r.status === 'resolved'
+            ? `<span class="tag-paid">تم التعويض</span>`
+            : `<span class="tag-debt">تالف نهائي</span>`;
+
+        const actionsHtml = r.status === 'pending'
+          ? `
+            <button onclick="resolveRetour('${r.id}', true)" class="btn btn-primary btn-sm" title="استبدال بقطعة سليمة وإضافتها للمخزون">استبدال للمخزون</button>
+            <button onclick="resolveRetour('${r.id}', false)" class="btn btn-sm" title="تعويض مالي بدون إضافة للمخزون">تعويض مالي</button>
+            <button onclick="markRetourLoss('${r.id}')" class="btn btn-sm btn-danger">تالف</button>
+          `
+          : `<button onclick="deleteRetour('${r.id}')" class="btn btn-sm btn-danger">حذف</button>`;
+
+        return `
+          <tr>
+            <td class="text-xs muted">${dateStr}</td>
+            <td>
+              <div style="display:flex; align-items:center; gap:6px;">
+                <span class="${isScreen ? 'tag-screen' : 'tag-acc'}">${isScreen ? 'شاشة' : 'إكسسوار'}</span>
+                <span style="font-weight:600;">${escapeHtml(r.productName)}</span>
+              </div>
+            </td>
+            <td class="mono" style="font-weight:700;">${r.qty}</td>
+            <td class="text-xs">${sourceLabels[r.source] || r.source}</td>
+            <td>${escapeHtml(r.reason)}</td>
+            <td class="text-xs">${escapeHtml(r.supplier)}</td>
+            <td class="mono">${fmtMoney(r.cost * r.qty)}</td>
+            <td>${statusHtml}</td>
+            <td style="white-space:nowrap;">${actionsHtml}</td>
+          </tr>
+        `;
+      }).join('');
+    }
+
     function renderAll() {
       renderSettings();
       updatePosCatButtons();
@@ -1560,6 +1853,7 @@
       renderInventory();
       renderSales();
       renderDebts();
+      renderRetour();
     }
 
     setTab('pos');
