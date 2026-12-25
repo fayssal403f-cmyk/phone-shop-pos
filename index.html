@@ -258,6 +258,10 @@
             <span>الرتور (مشكل)</span>
             <span id="retourBadge" class="badge-count hidden" style="background:var(--warning);">0</span>
           </button>
+          <button data-tab="vip" class="tab-btn">
+            <span>الزبائن المهمين</span>
+            <span id="vipBadge" class="badge-count hidden" style="background:var(--primary);">0</span>
+          </button>
           <button data-tab="settings" class="tab-btn">الإعدادات</button>
         </nav>
         <button id="themeToggle" class="btn btn-sm" title="تبديل المظهر الفاتح/الداكن">🌓</button>
@@ -292,6 +296,11 @@
           <div id="cartItems" style="display:flex; flex-direction:column; gap:8px; max-height:290px; overflow-y:auto; margin-bottom:12px;"></div>
 
           <div style="border-top:1px solid var(--border); padding-top:12px; display:flex; flex-direction:column; gap:10px;">
+            <div>
+              <select id="vipQuickSelect" class="select text-xs" style="margin-bottom:6px;">
+                <option value="">⭐ اختيار سريع من الزبائن المهمين...</option>
+              </select>
+            </div>
             <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
               <div>
                 <label class="text-xs muted" style="display:block; margin-bottom:4px;">اسم الزبون</label>
@@ -610,7 +619,96 @@
       </div>
     </div>
 
-    <!-- TAB 6: SETTINGS -->
+    <!-- TAB 6: VIP CUSTOMERS (الزبائن المهمين) -->
+    <section id="tab-vip" class="tab-panel hidden">
+      <div class="kpi-grid" style="grid-template-columns:repeat(auto-fit, minmax(210px, 1fr));">
+        <div class="card kpi-card">
+          <div class="text-xs muted">عدد الزبائن المهمين</div>
+          <div id="vipTotalCount" class="text-xl mono" style="margin-top:4px; color:var(--primary);">0</div>
+        </div>
+        <div class="card kpi-card">
+          <div class="text-xs muted">إجمالي مشترياتهم</div>
+          <div id="vipTotalSpent" class="text-xl mono" style="margin-top:4px; color:var(--success);">0</div>
+        </div>
+        <div class="card kpi-card">
+          <div class="text-xs muted">ديونهم الحالية (كريدي)</div>
+          <div id="vipTotalDebt" class="text-xl mono" style="margin-top:4px; color:var(--error);">0</div>
+        </div>
+      </div>
+
+      <div class="card" style="padding:12px; margin-bottom:14px; display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px;">
+        <div style="display:flex; flex-wrap:wrap; gap:8px; flex:1; min-width:220px;">
+          <input id="vipSearch" type="text" class="input" style="flex:1; min-width:170px;" placeholder="بحث بالاسم، الهاتف، أو الصفة..." />
+          <select id="vipFilterRole" class="select" style="width:auto; min-width:150px;">
+            <option value="all">جميع الفئات</option>
+            <option value="تقني إصلاح">تقني إصلاح</option>
+            <option value="تاجر جملة">تاجر جملة</option>
+            <option value="زبون دائم">زبون دائم</option>
+          </select>
+        </div>
+        <button id="openAddVipBtn" class="btn btn-primary">+ إضافة زبون مهم</button>
+      </div>
+
+      <div class="card" style="overflow:hidden;">
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>الزبون / المحل</th>
+                <th>الصفة</th>
+                <th>رقم الهاتف</th>
+                <th>المشتريات</th>
+                <th>الكريدي</th>
+                <th>ملاحظات / معاملة خاصة</th>
+                <th>إجراءات</th>
+              </tr>
+            </thead>
+            <tbody id="vipTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- MODAL: Add / Edit VIP Customer -->
+    <div id="vipModal" class="modal-backdrop hidden">
+      <div class="modal-box">
+        <div style="display:flex; justify-content:space-between; align-items:center; padding-bottom:10px; border-bottom:1px solid var(--border); margin-bottom:12px;">
+          <h3 id="vipModalTitle" style="margin:0; font-size:15px; font-weight:700;">إضافة زبون مهم</h3>
+          <button id="closeVipModal" class="btn btn-sm">✕</button>
+        </div>
+        <form id="vipForm" style="display:flex; flex-direction:column; gap:12px;">
+          <input type="hidden" id="vipId" />
+          <div class="form-grid">
+            <div>
+              <label class="text-xs muted" style="display:block; margin-bottom:4px;">اسم الزبون / المحل *</label>
+              <input id="vipName" type="text" required class="input" placeholder="مثال: أمين - تقني هواتف" />
+            </div>
+            <div>
+              <label class="text-xs muted" style="display:block; margin-bottom:4px;">الصفة *</label>
+              <select id="vipRole" required class="select">
+                <option value="تقني إصلاح">تقني إصلاح</option>
+                <option value="تاجر جملة">تاجر جملة</option>
+                <option value="زبون دائم">زبون دائم</option>
+              </select>
+            </div>
+            <div class="col-span-2">
+              <label class="text-xs muted" style="display:block; margin-bottom:4px;">رقم الهاتف *</label>
+              <input id="vipPhone" type="text" required class="input mono" placeholder="0600-000000" />
+            </div>
+            <div class="col-span-2">
+              <label class="text-xs muted" style="display:block; margin-bottom:4px;">ملاحظات / سعر خاص</label>
+              <input id="vipNote" type="text" class="input" placeholder="مثال: يأخذ الشاشات بسعر الجملة / خصم دائم" />
+            </div>
+          </div>
+          <div style="display:flex; justify-content:flex-end; gap:8px; padding-top:10px; border-top:1px solid var(--border);">
+            <button type="button" id="cancelVipModal" class="btn">إلغاء</button>
+            <button type="submit" class="btn btn-primary">حفظ الزبون</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- TAB 7: SETTINGS -->
     <section id="tab-settings" class="tab-panel hidden">
       <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(290px, 1fr)); gap:14px;">
         <div class="card" style="padding:16px; display:flex; flex-direction:column; gap:12px;">
@@ -801,7 +899,11 @@
         { id: 'p10', name: 'غطاء سيليكون شفاف MagSafe', category: 'accessory', brand: 'Apple', quality: 'مضاد للاصفرار', sku: 'ACC-CAS-M', cost: 20, price: 55, stock: 20, minStock: 5 }
       ],
       sales: [],
-      retours: []
+      retours: [],
+      vipCustomers: [
+        { id: 'v1', name: 'أمين - تقني إصلاح', role: 'تقني إصلاح', phone: '0612-345678', note: 'معاملة خاصة للشاشات' },
+        { id: 'v2', name: 'محل النور للهواتف', role: 'تاجر جملة', phone: '0661-987654', note: 'سعر الجملة على الإكسسوارات' }
+      ]
     };
 
     let state = loadState();
@@ -817,6 +919,7 @@
           const parsed = JSON.parse(raw);
           if (parsed && Array.isArray(parsed.products) && Array.isArray(parsed.sales) && parsed.settings) {
             if (!Array.isArray(parsed.retours)) parsed.retours = [];
+            if (!Array.isArray(parsed.vipCustomers)) parsed.vipCustomers = [];
             return parsed;
           }
         }
@@ -1845,6 +1948,155 @@
       }).join('');
     }
 
+    // VIP CUSTOMERS (الزبائن المهمين)
+    const vipModal = document.getElementById('vipModal');
+    document.getElementById('vipSearch').addEventListener('input', renderVip);
+    document.getElementById('vipFilterRole').addEventListener('change', renderVip);
+
+    document.getElementById('vipQuickSelect').addEventListener('change', (e) => {
+      const id = e.target.value;
+      if (!id) return;
+      const v = (state.vipCustomers || []).find(x => x.id === id);
+      if (v) {
+        document.getElementById('customerName').value = v.name;
+        document.getElementById('customerPhone').value = v.phone || '';
+        showToast(`تم اختيار الزبون المهم: ${v.name}`);
+      }
+      e.target.value = '';
+    });
+
+    document.getElementById('openAddVipBtn').addEventListener('click', () => {
+      document.getElementById('vipModalTitle').textContent = 'إضافة زبون مهم';
+      document.getElementById('vipForm').reset();
+      document.getElementById('vipId').value = '';
+      vipModal.classList.remove('hidden');
+    });
+
+    function openEditVip(id) {
+      const v = (state.vipCustomers || []).find(x => x.id === id);
+      if (!v) return;
+      document.getElementById('vipModalTitle').textContent = 'تعديل بيانات الزبون المهم';
+      document.getElementById('vipId').value = v.id;
+      document.getElementById('vipName').value = v.name;
+      document.getElementById('vipRole').value = v.role;
+      document.getElementById('vipPhone').value = v.phone || '';
+      document.getElementById('vipNote').value = v.note || '';
+      vipModal.classList.remove('hidden');
+    }
+
+    document.getElementById('closeVipModal').addEventListener('click', () => vipModal.classList.add('hidden'));
+    document.getElementById('cancelVipModal').addEventListener('click', () => vipModal.classList.add('hidden'));
+
+    document.getElementById('vipForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      if (!Array.isArray(state.vipCustomers)) state.vipCustomers = [];
+      const id = document.getElementById('vipId').value;
+      const item = {
+        id: id || 'v_' + Date.now(),
+        name: document.getElementById('vipName').value.trim(),
+        role: document.getElementById('vipRole').value,
+        phone: document.getElementById('vipPhone').value.trim(),
+        note: document.getElementById('vipNote').value.trim()
+      };
+      if (id) {
+        const idx = state.vipCustomers.findIndex(x => x.id === id);
+        if (idx !== -1) state.vipCustomers[idx] = item;
+        showToast('تم تحديث بيانات الزبون');
+      } else {
+        state.vipCustomers.unshift(item);
+        showToast('تمت إضافة الزبون المهم');
+      }
+      saveState();
+      vipModal.classList.add('hidden');
+      renderAll();
+    });
+
+    function deleteVip(id) {
+      if (!confirm('هل تريد حذف هذا الزبون من قائمة الزبائن المهمين؟')) return;
+      state.vipCustomers = (state.vipCustomers || []).filter(x => x.id !== id);
+      saveState();
+      renderAll();
+      showToast('تم حذف الزبون');
+    }
+
+    function quickSellVip(id) {
+      const v = (state.vipCustomers || []).find(x => x.id === id);
+      if (!v) return;
+      setTab('pos');
+      document.getElementById('customerName').value = v.name;
+      document.getElementById('customerPhone').value = v.phone || '';
+      showToast(`فاتورة جديدة للزبون: ${v.name}`);
+    }
+
+    function renderVip() {
+      const list = state.vipCustomers || [];
+      const quickSel = document.getElementById('vipQuickSelect');
+      quickSel.innerHTML = `<option value="">⭐ اختيار سريع من الزبائن المهمين (${list.length})...</option>` +
+        list.map(v => `<option value="${v.id}">${escapeHtml(v.name)} (${escapeHtml(v.role)})</option>`).join('');
+
+      const badge = document.getElementById('vipBadge');
+      if (list.length > 0) { badge.textContent = list.length; badge.classList.remove('hidden'); }
+      else badge.classList.add('hidden');
+
+      let allVipSpent = 0, allVipDebt = 0;
+      const statsMap = {};
+      list.forEach(v => {
+        let spent = 0, debt = 0, count = 0;
+        state.sales.forEach(s => {
+          const matchName = s.customer && v.name && s.customer.trim() === v.name.trim();
+          const matchPhone = s.phone && v.phone && s.phone.trim() === v.phone.trim();
+          if (matchName || matchPhone) {
+            spent += s.total;
+            debt += Number(s.remaining || 0);
+            count++;
+          }
+        });
+        statsMap[v.id] = { spent, debt, count };
+        allVipSpent += spent;
+        allVipDebt += debt;
+      });
+
+      document.getElementById('vipTotalCount').textContent = list.length;
+      document.getElementById('vipTotalSpent').textContent = fmtMoney(allVipSpent);
+      document.getElementById('vipTotalDebt').textContent = fmtMoney(allVipDebt);
+
+      const q = document.getElementById('vipSearch').value.trim().toLowerCase();
+      const roleFilter = document.getElementById('vipFilterRole').value;
+      const filtered = list.filter(v => {
+        const matchQ = !q || v.name.toLowerCase().includes(q) || (v.phone || '').toLowerCase().includes(q) || (v.note || '').toLowerCase().includes(q);
+        const matchRole = roleFilter === 'all' || v.role === roleFilter;
+        return matchQ && matchRole;
+      });
+
+      const tbody = document.getElementById('vipTableBody');
+      if (filtered.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="7" class="muted" style="padding:24px; text-align:center;">لا يوجد زبائن مهمين مطابقين للبحث</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = filtered.map(v => {
+        const st = statsMap[v.id] || { spent: 0, debt: 0, count: 0 };
+        return `
+          <tr>
+            <td style="font-weight:700;">⭐ ${escapeHtml(v.name)}</td>
+            <td><span class="tag-screen">${escapeHtml(v.role)}</span></td>
+            <td class="mono"><a href="tel:${escapeHtml(v.phone)}" style="color:var(--primary); text-decoration:none;">${escapeHtml(v.phone)}</a></td>
+            <td>
+              <div class="mono" style="font-weight:700;">${fmtMoney(st.spent)}</div>
+              <div class="text-xs muted">${st.count} فاتورة</div>
+            </td>
+            <td class="mono" style="color:${st.debt > 0 ? 'var(--error)' : 'var(--success)'}; font-weight:700;">${fmtMoney(st.debt)}</td>
+            <td class="text-xs muted">${escapeHtml(v.note || '—')}</td>
+            <td style="white-space:nowrap;">
+              <button onclick="quickSellVip('${v.id}')" class="btn btn-primary btn-sm">بيع سريع</button>
+              <button onclick="openEditVip('${v.id}')" class="btn btn-sm">تعديل</button>
+              <button onclick="deleteVip('${v.id}')" class="btn btn-sm btn-danger">حذف</button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
     function renderAll() {
       renderSettings();
       updatePosCatButtons();
@@ -1854,6 +2106,7 @@
       renderSales();
       renderDebts();
       renderRetour();
+      renderVip();
     }
 
     setTab('pos');
