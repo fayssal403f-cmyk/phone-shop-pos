@@ -1,4 +1,4 @@
-const CACHE_NAME = 'phone-shop-pwa-v1';
+const CACHE_NAME = 'phone-shop-pwa-v2';
 const ASSETS = [
   './',
   './index.html',
